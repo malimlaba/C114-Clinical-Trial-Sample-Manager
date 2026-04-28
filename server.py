@@ -1,6 +1,7 @@
 """
 BMO System - Biorepository Management & Organization
 Reads C114_Samples.xlsx from the data/ folder and serves the dashboard.
+Works locally (START.bat) and on Render.
 """
 
 import json
@@ -20,9 +21,12 @@ except ImportError:
 
 # ── Config ───────────────────────────────────────────────────────────────────
 
-PORT      = 5050
-DATA_DIR  = os.path.join(os.path.dirname(__file__), "data")
-XLSX_FILE = os.path.join(DATA_DIR, "C114_Samples.xlsx")
+# Render sets the PORT environment variable — fall back to 5050 for local use
+PORT      = int(os.environ.get("PORT", 5050))
+IS_RENDER = "RENDER" in os.environ
+
+DATA_DIR   = os.path.join(os.path.dirname(__file__), "data")
+XLSX_FILE  = os.path.join(DATA_DIR, "C114_Samples.xlsx")
 STATIC_DIR = os.path.join(os.path.dirname(__file__), "static")
 
 # Rename sheets for display — maps Excel sheet name → displayed name in the UI
@@ -47,12 +51,10 @@ def load_excel():
         ws = wb[sheet_name]
         rows_iter = ws.iter_rows(values_only=True)
 
-        # First row = headers
         headers = next(rows_iter, None)
         if not headers:
             continue
 
-        # Clean headers — strip whitespace, skip None columns
         headers = [str(h).strip() if h is not None else None for h in headers]
 
         rows = []
@@ -85,7 +87,6 @@ def load_excel():
 class Handler(BaseHTTPRequestHandler):
 
     def log_message(self, format, *args):
-        # Suppress default request logging — keep terminal clean
         pass
 
     def do_GET(self):
@@ -144,24 +145,22 @@ def open_browser():
     webbrowser.open(f"http://localhost:{PORT}")
 
 if __name__ == "__main__":
-    # Quick check before starting
     if not os.path.exists(XLSX_FILE):
         print(f"\n  ERROR: Could not find data/C114_Samples.xlsx")
         print(f"  Make sure the file is in the 'data' folder next to server.py\n")
-        input("Press Enter to exit...")
+        if not IS_RENDER:
+            input("Press Enter to exit...")
         sys.exit(1)
 
     print(f"\n  BMO System")
-    print(f"  ──────────────────────────────")
     print(f"  Reading:  data/C114_Samples.xlsx")
-    print(f"  Server:   http://localhost:{PORT}")
-    print(f"\n  Opening browser...")
+    print(f"  Server:   http://0.0.0.0:{PORT}")
+    if IS_RENDER:
+        print(f"  Running on Render")
+    else:
+        print(f"  Opening browser...")
+        Timer(1.0, open_browser).start()
     print(f"  Press Ctrl+C to stop\n")
 
-    Timer(1.0, open_browser).start()
-
-    try:
-        server = HTTPServer(("localhost", PORT), Handler)
-        server.serve_forever()
-    except KeyboardInterrupt:
-        print("\n  Server stopped.")
+    server = HTTPServer(("0.0.0.0", PORT), Handler)
+    server.serve_forever()
