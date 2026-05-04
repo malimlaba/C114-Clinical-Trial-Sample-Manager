@@ -364,6 +364,7 @@ function renderTable() {
     <th>PID</th>
     <th>Visit</th>
     <th>Quad</th>
+    <th>Rack</th>
     <th>Box</th>
     <th>Location</th>
     <th>Availability</th>
@@ -381,7 +382,8 @@ function renderTable() {
       <td class="mono">${r['PID'] || '—'}</td>
       <td>${r['VISIT'] || '—'}</td>
       <td>${r['QUAD'] || '—'}</td>
-      <td>${r['BOX'] || '—'}</td>
+      <td>${r['Rack'] || '—'}</td>
+      <td>${r['Box'] || '—'}</td>
       <td>${r['LOCATION'] || '—'}</td>
       <td><span class="${avClass}">${r['AVAILABILITY'] || '—'}</span></td>
       <td style="color:var(--text3);font-size:12px">${r['Comment'] || '—'}</td>
@@ -421,8 +423,12 @@ function openDetail(id) {
           <div class="detail-field-value">${r['QUAD'] || '—'}</div>
         </div>
         <div class="detail-field">
+          <div class="detail-field-label">Rack</div>
+          <div class="detail-field-value">${r['Rack'] || '—'}</div>
+        </div>
+        <div class="detail-field">
           <div class="detail-field-label">Box</div>
-          <div class="detail-field-value">${r['BOX'] || '—'}</div>
+          <div class="detail-field-value">${r['Box'] || '—'}</div>
         </div>
         <div class="detail-field full">
           <div class="detail-field-label">Location</div>
